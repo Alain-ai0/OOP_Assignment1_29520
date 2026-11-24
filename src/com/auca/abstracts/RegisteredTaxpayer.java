@@ -2,7 +2,7 @@ package com.auca.abstracts;
 import com.auca.abstracts.TaxParty;
 import java.time.LocalDate;
 
-public class RegisteredTaxpayer extends TaxParty{
+abstract class RegisteredTaxpayer extends TaxParty{
     private String tin;
     private LocalDate registrationDate;
     private String taxpayerStatus;
@@ -67,4 +67,7 @@ public class RegisteredTaxpayer extends TaxParty{
     public void setTaxOffice(String taxOffice) {
         this.taxOffice = taxOffice;
     }
+
+
+
 }

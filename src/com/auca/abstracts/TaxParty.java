@@ -2,7 +2,7 @@ package com.auca.abstracts;
 import com.auca.interfaces.*;
 import java.time.LocalDate;
 
-public class TaxParty implements Identifiable, Validatable{
+abstract class TaxParty implements Identifiable, Validatable{
     private String partyId;
     private String firstName;
     private String lastName;
