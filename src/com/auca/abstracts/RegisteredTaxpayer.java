@@ -1,8 +1,9 @@
 package com.auca.abstracts;
-import com.auca.abstracts.TaxParty;
+
+import com.auca.exceptions.ValidationException;
 import java.time.LocalDate;
 
-abstract class RegisteredTaxpayer extends TaxParty{
+public abstract class RegisteredTaxpayer extends TaxParty{
     private String tin;
     private LocalDate registrationDate;
     private String taxpayerStatus;
@@ -68,6 +69,39 @@ abstract class RegisteredTaxpayer extends TaxParty{
         this.taxOffice = taxOffice;
     }
 
+    @Override
+    public void validate() throws ValidationException {
+        super.validate();
+        if (tin == null || !tin.trim().matches("\\d{9}")) {
+            throw new ValidationException("TIN must be exactly 9 digits.");
+        }
+        if (registrationDate == null || registrationDate.isAfter(LocalDate.now())) {
+            throw new ValidationException("Registration date cannot be null or in the future");
+        }
+        if (getDateOfBirth() != null && registrationDate.isBefore(getDateOfBirth())) {
+            throw new ValidationException("Date of Birth must be before registration date.");
+        }
+        if (!"ACTIVE".equalsIgnoreCase(taxpayerStatus) && !"INACTIVE".equalsIgnoreCase(taxpayerStatus)
+                && !"SUSPENDED".equalsIgnoreCase(taxpayerStatus)) {
+            throw new ValidationException("Taxpayer status must be ACTIVE, INACTIVE, or SUSPENDED.");
+        }
+        if (district == null || district.trim().length() < 2 || sector == null || sector.trim().length() < 2
+                || taxOffice == null || taxOffice.trim().length() < 2) {
+            throw new ValidationException("District, sector, and tax office are required.");
+        }
 
+    }
+
+    @Override
+    public String getSummary() {
+        return super.getSummary() + " | TIN: " + tin + " | Status: " + taxpayerStatus;
+    }
+
+    @Override
+    public void printDetails() {
+        super.printDetails();
+        System.out.println("TIN: " + tin + " | Reg Date: " + registrationDate + " | Status: " + taxpayerStatus
+                + " | Location: " + district + "/" + sector + " | Office: " + taxOffice);
+    }
 
 }
