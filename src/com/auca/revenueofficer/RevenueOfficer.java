@@ -1,5 +1,6 @@
 package com.auca.revenueofficer;
 import com.auca.abstracts.TaxParty;
+import com.auca.exceptions.ValidationException;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -68,5 +69,39 @@ public class RevenueOfficer extends TaxParty{
 
     public void setActive(Boolean active) {
         this.active = active;
+    }
+
+    @Override
+    public boolean isActive() { return active; }
+
+    @Override
+    public String getDisplayName() {
+        return super.getDisplayName().trim() + " [Office #" + staffNumber + "]";
+    }
+
+    @Override
+    public void validate() throws ValidationException {
+        super.validate();
+        if (staffNumber == null || staffNumber.trim().length() < 3) {
+            throw new ValidationException("Staff number is required. ");
+        }
+        if (hireDate == null || hireDate.isAfter(LocalDate.now())) {
+            throw new ValidationException("Hire date cannot be null or in the future. ");
+        }
+        if (approvalLimit == null || approvalLimit.compareTo(BigDecimal.ZERO) < 0 || approvalLimit.scale() > 2) {
+            throw new ValidationException("Approval limit must be >= 0 with <= 2 decimals.");
+        }
+    }
+
+    @Override
+    public String getSummary() {
+        return super.getSummary() + " | Staff No: " + staffNumber + " | Limit: " + approvalLimit + " | Active: " + active;
+    }
+
+    @Override
+    public void printDetails() {
+        super.printDetails();
+        System.out.println("Staff No: " + staffNumber + " | Dept: " + department + " | Role: " + role
+                + " | Hired: " + hireDate + " | Limit: " + approvalLimit + " | Active: " + active);
     }
 }

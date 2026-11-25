@@ -1,4 +1,5 @@
 package com.auca.taxdeclaration;
+import com.auca.exceptions.ValidationException;
 import com.auca.interfaces.*;
 import com.auca.taxobligation.TaxObligation;
 
@@ -12,6 +13,8 @@ public class TaxDeclaration implements Identifiable, Validatable{
     private BigDecimal taxableAmount;
     private BigDecimal declaredTax;
     private String status;
+
+    public TaxDeclaration() {}
 
     public TaxDeclaration(String declarationId, TaxObligation obligation, LocalDate filingDate, BigDecimal taxableAmount, BigDecimal declaredTax, String status) {
         this.declarationId = declarationId;
@@ -68,5 +71,39 @@ public class TaxDeclaration implements Identifiable, Validatable{
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    @Override
+    public String getId() { return declarationId; }
+
+    @Override
+    public String getDisplayName() { return "Declaration " + declarationId + " [" + status + "]"; }
+
+    @Override
+    public boolean isActive() { return !"REJECTED".equalsIgnoreCase(status); }
+
+    @Override
+    public void validate() throws ValidationException {
+        if (declarationId == null || declarationId.trim().isEmpty()) throw new ValidationException(" Declaration ID required.");
+        if (obligation == null) throw new ValidationException("Obligation required.");
+        if (filingDate == null || filingDate.isAfter(LocalDate.now())) throw new ValidationException(" Invalid filing date.");
+        if (taxableAmount == null || taxableAmount.compareTo(BigDecimal.ZERO) < 0 || taxableAmount.scale() > 2) {
+            throw new ValidationException("Invalid taxable amount.");
+        }
+        if (declaredTax == null || declaredTax.compareTo(BigDecimal.ZERO) < 0 || declaredTax.scale() > 2) {
+            throw new ValidationException("Invalid taxable amount.");
+        }
+        if (status == null || status.trim().isEmpty()) throw new ValidationException("Status required.");
+    }
+
+    @Override
+    public String getSummary() {
+        return "[" + declarationId + "] Tax=" + declaredTax + " | Status=" + status + " | Filed=" + filingDate;
+    }
+
+    @Override
+    public void printDetails() {
+        System.out.println("Declaration ID: " + declarationId + " | Obligation: " + (obligation != null ? obligation.getId() : "N/A")
+                + " | Filed: " + filingDate + " | Taxable: " + taxableAmount + " | Declared: " + declaredTax + " | Status: " + status);
     }
 }

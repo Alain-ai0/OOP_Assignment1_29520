@@ -1,5 +1,6 @@
 package com.auca.individualtaxpayer;
 import com.auca.abstracts.RegisteredTaxpayer;
+import com.auca.exceptions.ValidationException;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -68,5 +69,41 @@ public class IndividualTaxpayer extends RegisteredTaxpayer{
 
     public void setResident(Boolean resident) {
         this.resident = resident;
+    }
+
+    @Override
+    public String getDisplayName() {
+        return super.getDisplayName().trim() + " [Individual TIN: " + getTin() + "]";
+    }
+
+    @Override
+    public void validate() throws ValidationException {
+        super.validate();
+        if (nationalId == null || !nationalId.trim().matches("\\d{16}")) {
+            throw new ValidationException("National ID must be exactly 16 digits. ");
+        }
+        if (occupation == null || occupation.trim().length() < 2 ) {
+            throw new ValidationException("Occupation is required");
+        }
+        if (annualTurnover == null || annualTurnover.compareTo(BigDecimal.ZERO) < 0
+                || annualTurnover.scale() > 2 || annualTurnover.compareTo(new BigDecimal("999999999999.99")) > 0) {
+            throw new ValidationException("Annual turnover must be 0 to 999999999999.99 with <= 2 decimals.");
+        }
+        if (businessStartDate != null && getRegistrationDate() != null && businessStartDate.isAfter(getRegistrationDate())) {
+            throw new ValidationException("Business start date must precede registration date.");
+        }
+    }
+
+    @Override
+    public String getSummary() {
+        return super.getSummary() + " | National ID: " + nationalId + " | Turnover: " + annualTurnover;
+    }
+
+    @Override
+    public void printDetails() {
+        super.printDetails();
+        System.out.println("National ID: " + nationalId + " | Occupation: " + occupation
+                + " | Business: " + businessName + " | Start: " + businessStartDate
+                + " | Turnover: " + annualTurnover + " | Resident: " + resident);
     }
 }

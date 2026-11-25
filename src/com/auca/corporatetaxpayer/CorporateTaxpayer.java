@@ -1,6 +1,6 @@
 package com.auca.corporatetaxpayer;
 import com.auca.abstracts.RegisteredTaxpayer;
-
+import com.auca.exceptions.ValidationException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -68,5 +68,41 @@ public class CorporateTaxpayer extends RegisteredTaxpayer{
 
     public void setAnnualTurnover(BigDecimal annualTurnover) {
         this.annualTurnover = annualTurnover;
+    }
+
+    @Override
+    public String getDisplayName() {
+        return legalName + " [Corporate TIN: " + getTin() + "]";
+    }
+
+    @Override
+    public void validate() throws ValidationException {
+        super.validate();
+        if (companyRegistrationNo == null || !companyRegistrationNo.trim().matches("[A-Z0-9-]{5,30}")) {
+            throw new ValidationException("Company registration number must be 5 to 30 uppercase letters, digits, or hyphens. ");
+        }
+        if (legalName == null || legalName.trim().length() < 3 || legalName.trim().length() > 120) {
+            throw new ValidationException("Legal name must be 3 to 120 characters.");
+        }
+        if (incorporationDate == null || (getRegistrationDate() != null && incorporationDate.isAfter(getRegistrationDate()))) {
+            throw new ValidationException("Incorporation date must be before registration date. ");
+        }
+        if (annualTurnover == null || annualTurnover.compareTo(BigDecimal.ZERO) < 0
+                || annualTurnover.scale() > 2 || annualTurnover.compareTo(new BigDecimal("999999999999.99")) > 0) {
+            throw new ValidationException("Annual turnover must be 0 to 999999999999.99 with <=2 decimals.");
+        }
+    }
+
+    @Override
+    public String getSummary() {
+        return super.getSummary() + " | RegNo: " + companyRegistrationNo + " | Turnover: " + annualTurnover;
+    }
+
+    @Override
+    public void printDetails() {
+        super.printDetails();
+        System.out.println("Company Reg No: " + companyRegistrationNo + " | Legal Name: " + legalName
+                + " | Inc Date: " + incorporationDate + " | Sector: " + businessSector
+                + " | Rep: " + authorizedRepresentative + " | Turnover: " + annualTurnover);
     }
 }

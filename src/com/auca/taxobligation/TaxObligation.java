@@ -1,5 +1,6 @@
 package com.auca.taxobligation;
 import com.auca.abstracts.RegisteredTaxpayer;
+import com.auca.exceptions.ValidationException;
 import com.auca.interfaces.*;
 import com.auca.taxtype.TaxType;
 
@@ -12,6 +13,8 @@ public class TaxObligation implements Identifiable, Validatable{
     private LocalDate periodStart;
     private LocalDate periodEnd;
     private LocalDate dueDate;
+
+    public TaxObligation() {}
 
     public TaxObligation(String obligationId, RegisteredTaxpayer taxpayer, TaxType taxType, LocalDate periodStart, LocalDate periodEnd, LocalDate dueDate) {
         this.obligationId = obligationId;
@@ -68,5 +71,39 @@ public class TaxObligation implements Identifiable, Validatable{
 
     public void setDueDate(LocalDate dueDate) {
         this.dueDate = dueDate;
+    }
+
+    @Override
+    public String getId() { return obligationId; }
+
+    @Override
+    public String getDisplayName() {
+        return "Obligation " + obligationId + " (" + (taxType != null ? taxType.getTaxCode() : "N/A") + ")";
+    }
+
+    @Override
+    public boolean isActive() { return taxpayer != null && taxpayer.isActive() && taxType != null && taxType.isActive(); }
+
+    @Override
+    public void validate() throws ValidationException {
+        if (obligationId == null || obligationId.trim().isEmpty()) throw new ValidationException("Obligation ID required.");
+        if (taxpayer == null || !taxpayer.isActive()) throw new ValidationException("Active registered taxpayer required.");
+        if (taxType == null || !taxType.isActive()) throw new ValidationException("Active tax type required.");
+        if (periodStart == null || periodEnd == null || dueDate == null ) throw new ValidationException("All dates required.");
+        if (periodStart.isAfter(periodEnd) ) throw new ValidationException("Period start must be on or before period end.");
+        if (dueDate.isBefore(periodEnd)) throw new ValidationException("Due date must not precede period end.");
+    }
+
+    @Override
+    public String getSummary() {
+        return "[" + obligationId + "] Taxpayer=" + (taxpayer != null ? taxpayer.getTin() : "N/A")
+                + " | Type=" + (taxType != null ? taxType.getTaxCode() : "N/A") + " | Due=" + dueDate;
+    }
+
+    @Override
+    public void printDetails() {
+        System.out.println("Obligation ID: " + obligationId + " | Taxpayer: " + (taxpayer != null ? taxpayer.getDisplayName() : "N/A")
+                + " | TaxType: " + (taxType != null ? taxType.getTaxCode() : "N/A")
+                + " | Period: " + periodStart + " to " + periodEnd + " | Due: " + dueDate);
     }
 }

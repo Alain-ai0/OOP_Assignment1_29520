@@ -5,7 +5,7 @@ import org.w3c.dom.ls.LSOutput;
 
 import java.time.LocalDate;
 
-abstract class TaxParty implements Identifiable, Validatable{
+public abstract class TaxParty implements Identifiable, Validatable{
     private String partyId;
     private String firstName;
     private String lastName;

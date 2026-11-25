@@ -1,4 +1,5 @@
 package com.auca.taxtype;
+import com.auca.exceptions.ValidationException;
 import com.auca.interfaces.*;
 
 import java.math.BigDecimal;
@@ -10,6 +11,8 @@ public class TaxType implements Identifiable, Validatable{
     private BigDecimal rate;
     private String filingFrequency;
     private Boolean active;
+
+    public TaxType() {}
 
     public TaxType(String taxTypeId, String taxCode, String taxName, BigDecimal rate, String filingFrequency, Boolean active) {
         this.taxTypeId = taxTypeId;
@@ -67,4 +70,38 @@ public class TaxType implements Identifiable, Validatable{
     public void setActive(Boolean active) {
         this.active = active;
     }
+
+    @Override
+    public String getId() {return taxTypeId;}
+
+    @Override
+    public String getDisplayName() { return taxCode + " - " + taxName + " (" + rate + "%)"; }
+
+    @Override
+    public boolean isActive() { return active; }
+
+    @Override
+    public void validate() throws ValidationException {
+        if (taxTypeId == null || taxTypeId.trim().isEmpty()) throw new ValidationException("Tax Type ID required. ");
+        if (taxCode == null || taxCode.trim().isEmpty()) throw new ValidationException("Tax code required.");
+        if (taxName == null || taxName.trim().length() < 2) throw new ValidationException("Tax name required.");
+        if (rate == null || rate.compareTo(BigDecimal.ZERO) < 0 || rate.compareTo(new BigDecimal("100")) > 0) {
+            throw new ValidationException("Rate must be between 0 and 100 inclusive.");
+        }
+        if (!"MONTHLY".equalsIgnoreCase(filingFrequency) && !"QUARTERLY".equalsIgnoreCase(filingFrequency)
+                && !"ANNUAL".equalsIgnoreCase(filingFrequency)) {
+            throw new ValidationException("Filing frequency must be MONTHLY, QUARTERLY, or ANNUAL.");
+        }
+    }
+
+    @Override
+    public String getSummary() {
+        return "[" + taxTypeId + "] " + taxCode + " (" + filingFrequency + ", " + rate + "%, active=" + active + ")";
+     }
+
+     @Override
+    public void printDetails() {
+         System.out.println("TaxType ID: " + taxTypeId + " | Code: " + taxCode + " | Name: " + taxName
+                + " | Rate: " + rate + " % | Freq: " + filingFrequency + " | Active: " + active);
+     }
 }
