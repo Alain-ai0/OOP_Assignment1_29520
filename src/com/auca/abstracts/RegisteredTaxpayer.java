@@ -11,6 +11,16 @@ public abstract class RegisteredTaxpayer extends TaxParty{
     private String sector;
     private String taxOffice;
 
+    protected RegisteredTaxpayer() {
+        super();
+        this.tin = "000000000";
+        this.registrationDate = LocalDate.now();
+        this.taxpayerStatus = "ACTIVE";
+        this.district = "Gasabo";
+        this.sector = "Kimironko";
+        this.taxOffice = "Kigali Heights";
+    }
+
     public RegisteredTaxpayer(String partyId, String firstName, String lastName, String email, String phoneNumber, LocalDate dateOfBirth, String tin, LocalDate registrationDate, String taxpayerStatus, String district, String sector, String taxOffice) {
         super(partyId, firstName, lastName, email, phoneNumber, dateOfBirth);
         this.tin = tin;

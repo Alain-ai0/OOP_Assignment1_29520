@@ -13,6 +13,16 @@ public class IndividualTaxpayer extends RegisteredTaxpayer{
     private BigDecimal annualTurnover;
     private Boolean resident;
 
+    public IndividualTaxpayer() {
+        super();
+        this.nationalId = "1199000000000000";
+        this.occupation = "Trader";
+        this.businessName = "Sole Venture";
+        this.businessStartDate = LocalDate.now();
+        this.annualTurnover = BigDecimal.ZERO;
+        this.resident = true;
+    }
+
     public IndividualTaxpayer(String partyId, String firstName, String lastName, String email, String phoneNumber, LocalDate dateOfBirth, String tin, LocalDate registrationDate, String taxpayerStatus, String district, String sector, String taxOffice, String nationalId, String occupation, String businessName, LocalDate businessStartDate, BigDecimal annualTurnover, Boolean resident) {
         super(partyId, firstName, lastName, email, phoneNumber, dateOfBirth, tin, registrationDate, taxpayerStatus, district, sector, taxOffice);
         this.nationalId = nationalId;

@@ -12,6 +12,16 @@ public class CorporateTaxpayer extends RegisteredTaxpayer{
     private String authorizedRepresentative;
     private BigDecimal annualTurnover;
 
+    public CorporateTaxpayer() {
+        super();
+        this.companyRegistrationNo = "RC-0001";
+        this.legalName = "E Corp Ltd";
+        this.incorporationDate = LocalDate.now();
+        this.businessSector = "Serives";
+        this.authorizedRepresentative = "Director";
+        this.annualTurnover = BigDecimal.ZERO;
+    }
+
     public CorporateTaxpayer(String partyId, String firstName, String lastName, String email, String phoneNumber, LocalDate dateOfBirth, String tin, LocalDate registrationDate, String taxpayerStatus, String district, String sector, String taxOffice, String companyRegistrationNo, String legalName, LocalDate incorporationDate, String businessSector, String authorizedRepresentative, BigDecimal annualTurnover) {
         super(partyId, firstName, lastName, email, phoneNumber, dateOfBirth, tin, registrationDate, taxpayerStatus, district, sector, taxOffice);
         this.companyRegistrationNo = companyRegistrationNo;

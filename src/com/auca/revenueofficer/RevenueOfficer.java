@@ -13,6 +13,16 @@ public class RevenueOfficer extends TaxParty{
     private BigDecimal approvalLimit;
     private Boolean active;
 
+    public RevenueOfficer() {
+        super();
+        this.staffNumber = "STF-001";
+        this.department = "Compliance";
+        this.role = "Auditor";
+        this.hireDate = LocalDate.now();
+        this.approvalLimit = BigDecimal.ZERO;
+        this.active = true;
+    }
+
     public RevenueOfficer(String partyId, String firstName, String lastName, String email, String phoneNumber, LocalDate dateOfBirth, String staffNumber, String department, String role, LocalDate hireDate, BigDecimal approvalLimit, Boolean active) {
         super(partyId, firstName, lastName, email, phoneNumber, dateOfBirth);
         this.staffNumber = staffNumber;

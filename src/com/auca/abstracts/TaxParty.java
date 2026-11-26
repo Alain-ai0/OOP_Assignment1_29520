@@ -13,7 +13,11 @@ public abstract class TaxParty implements Identifiable, Validatable{
     private String phoneNumber;
     private LocalDate dateOfBirth;
 
-    public TaxParty(String partyId, String firstName, String lastName, String email, String phoneNumber, LocalDate dateOfBirth) {
+    protected TaxParty() {
+        this("p-0000", "Unknown", "Party", "none@example.com", "0000000000", LocalDate.of(1990, 1, 1));
+    }
+
+    protected TaxParty(String partyId, String firstName, String lastName, String email, String phoneNumber, LocalDate dateOfBirth) {
         this.partyId = partyId;
         this.firstName = firstName;
         this.lastName = lastName;
